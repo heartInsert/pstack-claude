@@ -1,6 +1,6 @@
 ---
 name: principle-redesign-from-first-principles
-description: "Apply when integrating a new requirement into an existing design."
+description: "【原则·第一性原理重设计】接新需求时审视整体结构而非打补丁。 | Apply when integrating a new requirement into an existing design."
 user-invocable: false
 ---
 

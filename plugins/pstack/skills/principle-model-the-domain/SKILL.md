@@ -1,6 +1,6 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+description: "【原则·领域建模】用状态机/强类型替代散落布尔值和重复假设。 | Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
 user-invocable: false
 ---
 

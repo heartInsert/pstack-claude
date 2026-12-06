@@ -1,6 +1,6 @@
 ---
 name: fix-merge-conflicts
-description: Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution
+description: "【解合并冲突】自动处理冲突并重跑构建与测试。 | Resolve merge conflicts non-interactively, validate build and tests, and finalize conflict resolution"
 ---
 
 # Fix merge conflicts

@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Remove AI-generated code slop and clean up code style
+description: "【代码去噪】提交前清理 AI 冗余代码、多余分支与风格毛刺。 | Remove AI-generated code slop and clean up code style"
 ---
 
 # Remove AI code slop

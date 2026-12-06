@@ -1,6 +1,6 @@
 ---
 name: fix-ci
-description: Find failing PR checks, inspect logs or external check links, and apply focused fixes
+description: "【修CI失败】查 PR 失败日志并做定向修复。 | Find failing PR checks, inspect logs or external check links, and apply focused fixes"
 ---
 
 # Fix CI

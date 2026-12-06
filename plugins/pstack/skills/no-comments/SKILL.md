@@ -1,6 +1,6 @@
 ---
 name: no-comments
-description: "Spawn the comment-sicko subagent, fix accepted findings, and offer encodings for claimed constraints."
+description: "【清理废话注释】审查并删除无价值注释，保留关键约束说明。 | Spawn the comment-sicko subagent, fix accepted findings, and offer encodings for claimed constraints."
 ---
 
 # No comments
