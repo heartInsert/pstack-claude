@@ -1,5 +1,5 @@
 ---
-name: teach
+name: pstack-teach
 description: "【讲透原理】合并 how+why 把一个模块或改动讲到真懂。 | Explain a body of work plainly so a person actually understands it. Runs the `how` and `why` skills and weaves what they find into one clear explanation. Use for 'teach me this', 'help me really understand X', 'explain this change or subsystem to me'."
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: principle-minimize-reader-load
+name: pstack-principle-minimize-reader-load
 description: "【原则·降低阅读心智】合并单调用封装，缩小可变状态范围。 | Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope."
 user-invocable: false
 ---

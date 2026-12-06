@@ -1,5 +1,5 @@
 ---
-name: deslop
+name: pstack-deslop
 description: "【代码去噪】提交前清理 AI 冗余代码、多余分支与风格毛刺。 | Remove AI-generated code slop and clean up code style"
 ---
 

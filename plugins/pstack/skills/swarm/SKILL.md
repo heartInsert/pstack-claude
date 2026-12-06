@@ -1,5 +1,5 @@
 ---
-name: swarm
+name: pstack-swarm
 description: "【并行并发】派多个子 Agent 并行探索、排查或批量处理。 | Fan out N parallel workers, drain them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 ---
 

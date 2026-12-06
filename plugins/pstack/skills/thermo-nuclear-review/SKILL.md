@@ -1,5 +1,5 @@
 ---
-name: thermo-nuclear-review
+name: pstack-thermo-nuclear-review
 description: "【安全与Bug深审】严格审计分支的 Bug、破坏性变更与安全隐患。 | Comprehensive security and correctness audit of a branch's changes. Use for thermo nuclear, thermonuclear, or deep review requests, or branch/PR diff audits focused on bugs, breaking changes, security issues, devex regressions, and feature-gate leaks."
 ---
 

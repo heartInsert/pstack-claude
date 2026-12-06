@@ -1,5 +1,5 @@
 ---
-name: benchmark-checklist
+name: pstack-benchmark-checklist
 description: "【性能数据核查】汇报或采信性能/加速数据前先验真伪。 | Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured, and when you relay a perf number or ratio that a subagent or anyone else measured or argue a plan from one."
 ---
 

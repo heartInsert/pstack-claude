@@ -1,5 +1,5 @@
 ---
-name: architect
+name: pstack-architect
 description: "【架构设计】写代码前先定数据结构、接口与模块边界。 | Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
 ---
 

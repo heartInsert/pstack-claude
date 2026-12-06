@@ -1,5 +1,5 @@
 ---
-name: principle-migrate-callers-then-delete-legacy-apis
+name: pstack-principle-migrate-callers-then-delete-legacy-apis
 description: "【原则·迁完即删旧接口】内部新接口同波迁移调用点并删旧代码。 | Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
 user-invocable: false
 ---

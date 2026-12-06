@@ -1,5 +1,5 @@
 ---
-name: principle-sequence-verifiable-units
+name: pstack-principle-sequence-verifiable-units
 description: "【原则·小步可验证提交】拆成每步可独立验证的小单元按序交付。 | Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
 user-invocable: false
 ---

@@ -1,5 +1,5 @@
 ---
-name: get-pr-comments
+name: pstack-get-pr-comments
 description: "【拉取PR评论】汇总当前 PR 的所有评审意见。 | Fetch and summarize review comments from the active pull request"
 ---
 

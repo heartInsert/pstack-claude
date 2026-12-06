@@ -1,5 +1,5 @@
 ---
-name: principle-make-operations-idempotent
+name: pstack-principle-make-operations-idempotent
 description: "【原则·操作幂等】命令与流程支持中断重启后收敛到同一终态。 | Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
 user-invocable: false
 ---

@@ -1,5 +1,5 @@
 ---
-name: unslop
+name: pstack-unslop
 description: "【去AI味润色】删掉文案里的套话与 AI 腔。 | Cut AI tells from any writing."
 ---
 

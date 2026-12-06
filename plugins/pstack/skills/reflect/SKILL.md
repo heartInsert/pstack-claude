@@ -1,5 +1,5 @@
 ---
-name: reflect
+name: pstack-reflect
 description: "【复盘沉淀】从当前对话提炼经验并更新到对应 skill。 | Mine the active transcript for durable learnings and route each to a concrete edit on an existing skill. Use when the user says reflect."
 ---
 

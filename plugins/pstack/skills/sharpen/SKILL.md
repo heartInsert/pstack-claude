@@ -1,5 +1,5 @@
 ---
-name: sharpen
+name: pstack-sharpen
 description: "【需求打磨】把模糊需求改写得更深入、更聚焦而不膨胀。 | Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: figure-it-out
+name: pstack-figure-it-out
 description: "【大型任务编排】适合跨模块迁移或长线复杂改造的可审计流程。 | Design an auditable playbook when no narrower one fits: a large migration, an ambitious multi-part change, or work a human reviews after stepping away. Scales rigor to the task, runs a hypothesis loop, and logs decisions. Use for /figure-it-out or 'figure it out'."
 ---
 

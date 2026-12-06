@@ -1,5 +1,5 @@
 ---
-name: poteto-mode
+name: pstack-poteto-mode
 description: "【总控开发模式】按 pstack 完整流程做规划、查因、实现与验收。 | poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style."
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: tdd
+name: pstack-tdd
 description: "【测试驱动】先写必败测试再写修复（适合有低成本本地单测时）。 | Use only when the user explicitly asks for TDD, a failing test, or a regression test, OR when the bug has an obvious cheap local test target. Skip when the test path is unclear, expensive, integration-heavy, or not requested."
 ---
 

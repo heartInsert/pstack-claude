@@ -1,5 +1,5 @@
 ---
-name: principle-explain-the-number
+name: pstack-principle-explain-the-number
 description: "【原则·解释数据来源】报性能数字前查清瓶颈并排除测错对象。 | Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
 user-invocable: false
 ---

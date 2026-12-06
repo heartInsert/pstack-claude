@@ -1,5 +1,5 @@
 ---
-name: how
+name: pstack-how
 description: "【代码怎么跑】只读梳理某模块运行流程、层级与归属。 | Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: thermos
+name: pstack-thermos
 description: "【双重深度审查】并行跑“Bug/安全”与“代码质量”两位独立审查员。 | Launch both thermo-nuclear review subagents in parallel, then synthesize their findings. Use for thermos, double thermo review, or combined bug/security and code-quality branch audits."
 ---
 
