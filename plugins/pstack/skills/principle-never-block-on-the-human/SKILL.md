@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-never-block-on-the-human
-description: "【原则·可逆事别卡人】可逆决策直接推进，不频繁打断询问。 | Apply when tempted to ask 'should I do X?' on reversible work."
+description: "【原则·可逆事别卡人】可逆决策直接推进，不频繁打断询问。"
 user-invocable: false
 ---
 

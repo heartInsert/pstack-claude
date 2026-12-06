@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-subtract-before-you-add
-description: "【原则·先做减法再加法】重构前先删死代码和冗余逻辑。 | Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
+description: "【原则·先做减法再加法】重构前先删死代码和冗余逻辑。"
 user-invocable: false
 ---
 

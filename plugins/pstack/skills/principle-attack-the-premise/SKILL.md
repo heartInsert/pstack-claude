@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-attack-the-premise
-description: "【原则·推翻前提】同一假设连败两次时先验证前提本身。 | Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+description: "【原则·推翻前提】同一假设连败两次时先验证前提本身。"
 user-invocable: false
 ---
 

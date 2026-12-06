@@ -1,6 +1,6 @@
 ---
 name: pstack-make-pr-easy-to-review
-description: "【整理PR好审查】理顺提交历史、优化 PR 说明与审阅指引。 | Prepare PRs for review by cleaning noisy history, improving PR descriptions, and adding reviewer guidance without changing code behavior. Use for \"make this easy to review\", \"tidy this PR\", \"clean up commits\", or \"annotate the diff\"."
+description: "【整理PR好审查】理顺提交历史、优化 PR 说明与审阅指引。"
 ---
 
 # Make PR Easy to Review

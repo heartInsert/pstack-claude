@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-type-system-discipline
-description: "【原则·强类型约束】用类型系统让非法状态无法表示。 | Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
+description: "【原则·强类型约束】用类型系统让非法状态无法表示。"
 user-invocable: false
 ---
 

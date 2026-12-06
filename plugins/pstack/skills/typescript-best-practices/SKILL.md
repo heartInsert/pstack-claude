@@ -1,6 +1,6 @@
 ---
 name: pstack-typescript-best-practices
-description: "【TS最佳实践】读写 .ts/.tsx 文件时套用（本仓一般无需手调）。 | TypeScript best practices. Use when reading or editing any .ts or .tsx file."
+description: "【TS最佳实践】读写 .ts/.tsx 文件时按 TS 最佳实践规范执行。"
 paths: ["**/*.ts", "**/*.tsx"]
 ---
 

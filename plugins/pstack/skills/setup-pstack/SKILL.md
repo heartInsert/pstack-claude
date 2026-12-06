@@ -1,6 +1,6 @@
 ---
 name: pstack-setup
-description: "【配置与开关】设置各角色模型层级，或开关自动路由。 | Configure which models pstack uses per role. Detects available models and writes the current runtime's override sheet. Use for /setup-pstack, \"configure pstack models\", changing pstack's model choices, or turning the SessionStart hook on or off."
+description: "【配置与开关】设置各角色模型层级，或开关自动路由。"
 ---
 
 # Setup pstack

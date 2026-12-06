@@ -1,6 +1,6 @@
 ---
 name: pstack-poteto-help
-description: "【使用向导】不知道该用哪个 pstack 技能或流程时问它。 | Guides users through pstack setup, /poteto-mode, and picking the skill, playbook, or principle for a task. Type /poteto-help with a question."
+description: "【使用向导】不知道该用哪个 pstack 技能或流程时问它。"
 ---
 
 # Poteto help

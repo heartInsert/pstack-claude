@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-fix-root-causes
-description: "【原则·治本不治标】顺着症状追到首次出错处修复。 | Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
+description: "【原则·治本不治标】顺着症状追到首次出错处修复。"
 user-invocable: false
 ---
 

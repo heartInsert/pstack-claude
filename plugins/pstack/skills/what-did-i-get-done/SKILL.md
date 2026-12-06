@@ -1,6 +1,6 @@
 ---
 name: pstack-what-did-i-get-done
-description: "【工作周报】按时间段汇总你提交过的改动成简洁进展。 | Summarize authored commits over a user-specified time period into a concise update"
+description: "【工作周报】按时间段汇总你提交过的改动成简洁进展。"
 ---
 
 # What did I get done

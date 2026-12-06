@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-separate-before-serializing-shared-state
-description: "【原则·先隔离再加锁】并发写冲突先拆分归属，必要时再串行。 | Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
+description: "【原则·先隔离再加锁】并发写冲突先拆分归属，必要时再串行。"
 user-invocable: false
 ---
 

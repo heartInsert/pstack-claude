@@ -1,6 +1,6 @@
 ---
 name: pstack-correct
-description: "【根治重复犯错】把常犯错误固化成架构、类型、lint 或测试门禁。 | Find the mistakes agents keep repeating in this repo and make each one impossible. Try architecture first, then types, then a lint whose error names the fix, then a test, and write docs last. Prove each check fails on a real past mistake. Repeat this each time the operator corrects you. Use for /correct."
+description: "【根治重复犯错】把常犯错误固化成架构、类型、lint 或测试门禁。"
 ---
 
 # Correct

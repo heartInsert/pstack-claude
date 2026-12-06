@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-build-the-lever
-description: "【原则·造工具撬动】非平凡任务先写脚本/工具而非纯手工。 | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+description: "【原则·造工具撬动】非平凡任务先写脚本/工具而非纯手工。"
 user-invocable: false
 ---
 

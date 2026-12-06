@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-experience-first
-description: "【原则·体验优先】宁少而精，不因实现方便牺牲用户体验。 | Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
+description: "【原则·体验优先】宁少而精，不因实现方便牺牲用户体验。"
 user-invocable: false
 ---
 

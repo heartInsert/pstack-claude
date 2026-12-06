@@ -1,6 +1,6 @@
 ---
 name: pstack-principle-outcome-oriented-execution
-description: "【原则·结果导向迁移】大改直奔目标架构，不留临时兼容层。 | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
+description: "【原则·结果导向迁移】大改直奔目标架构，不留临时兼容层。"
 user-invocable: false
 ---
 
