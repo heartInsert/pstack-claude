@@ -13,6 +13,20 @@ On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), i
 
 On Antigravity, read the [platform mapping](../poteto-mode/references/agy-tools.md), including its per-skill notes, before following this skill.
 
+## Personal fork placement
+
+In this personal `pstack` fork (`~/Workspace/tools/pstack-claude`, remote `origin` at `heartInsert/pstack-claude`), classify each preference before writing so upstream `poteto-mode/SKILL.md` and `playbooks/*.md` stay clean for upstream merges and below the 24 KB skill limit:
+
+- **Cross-project working conventions** (reply style, planning tables, merge/deploy gates, delegation habits): update [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md) inside `~/Workspace/tools/pstack-claude` instead of creating a project-local `-mode` skill or editing `~/.gemini/config/skills/` copies directly.
+- **Cross-project standalone task workflows** (one repeatable procedure, not a general style): create a dedicated skill directory `plugins/pstack/skills/<task-name>/SKILL.md` in `~/Workspace/tools/pstack-claude`.
+- **Single-repository rules** (repo-specific freezes, release scripts, platform constraints): write them to that repository's `.agents/playbooks/` or `AGENTS.md`, never into the personal `pstack` fork.
+
+After editing the personal `pstack` source repository, always complete the 4-step sync loop:
+1. Validate links and prose paths: `cd ~/Workspace/tools/pstack-claude && node tools/validate-skills.mjs plugins/pstack/skills`
+2. Sync local Antigravity skills: `bash ~/Workspace/tools/pstack-claude/tools/sync-agy-skills.sh`
+3. Verify project playbook anchors from the active repository root (when `.agents/playbooks/` exists): `node ~/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs`
+4. Commit and push to `origin/main` in `~/Workspace/tools/pstack-claude` (re-run step 2 after committing so `.pstack-skills-sha` records the clean commit SHA). Only update a repository's cloud `pstack_ref` when that repository's cloud agents need the new commit immediately.
+
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
 This skill orchestrates three others: an inline mining pass (see step 1), the **plugin-dev:skill-development** skill (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.

@@ -19,6 +19,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 
 The remaining triggers live only here:
 
+- Personal operator defaults → read [`references/operator-defaults.md`](references/operator-defaults.md) before planning, replying, merging, or deploying.
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
 - Starting any agent, whether an `Agent` subagent or a background worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
@@ -106,12 +107,7 @@ You own every subagent's work. Review the diff and write your own summary. A sec
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. Keep every item the playbook's reply names, each rendered as prose, with no section headers. Default to concise Chinese prose when the user writes in Chinese (keep code, file paths, commands, and proper nouns verbatim), and end delivery reports with explicit unverified boundaries.
-
-## Operator defaults
-
-- **Plans and roadmaps for discontinuous work.** Every multi-step or multi-PR plan must track each planned item in a table with `状态`, `合入提交` (PR number and trunk merge commit SHA, or `-` before merge), and `线上状态` (`未合入`, `已合入未上线`, `已上线 (<release>)`, or `冻结至 <date>`), grouped by execution dependency (ready now, blocked on simulator or device, or date-frozen). Update both tracking columns whenever a PR lands or a release ships so any later session can resume from the plan file alone.
-- **Merging and release gates.** When a routine PR passes all required verification checks and independent non-author review and sits outside human-approval redlines, merge with `--merge` (non-squash, `--no-ff`) unless the repository explicitly requires squash, then fast-forward local `main` when its worktree is clean (never stash, reset, or modify a dirty worktree). Production deploys, destructive or irreversible database migrations, client signing or store submissions, and core authentication, payment, or governance redline changes always wait for explicit human authorization. Merging a PR never implies deploy authorization.
+Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. Keep every item the playbook's reply names, each rendered as prose, with no section headers.
 
 ## Playbooks
 
