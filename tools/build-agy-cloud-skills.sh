@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source_skills_root="$repo_root/plugins/pstack/skills"
 out_dir="$repo_root/dist/agy-cloud-skills"
-skills_csv="poteto-mode,automate-me,ketchup,thermos"
+skills_csv="poteto-mode,reflect,ketchup,thermos"
 repo_url="${PSTACK_REPO_URL:-https://github.com/heartInsert/pstack-claude.git}"
 default_ref="${PSTACK_REF:-main}"
 
@@ -20,7 +20,7 @@ into $HOME/.gemini/config/skills on first use.
 Options:
   --out <dir>        Output directory (default: <repo>/dist/agy-cloud-skills)
   --skills <csv>     Comma-separated source skill folder names
-                     (default: poteto-mode,automate-me,ketchup,thermos)
+                     (default: poteto-mode,reflect,ketchup,thermos)
   --repo-url <url>   Personal pstack fork URL
                      (default: https://github.com/heartInsert/pstack-claude.git)
   --ref <ref>        Default git ref when no repo setup script is present
