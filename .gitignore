@@ -33,3 +33,6 @@ plugins/pstack/skills/statechart/scripts/node_modules/
 
 # Lake build output for the Lean models
 /lean/.lake/
+
+# Generated cloud skill upload bundles
+/dist/

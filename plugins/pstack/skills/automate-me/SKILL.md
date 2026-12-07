@@ -25,7 +25,7 @@ After editing the personal `pstack` source repository, always complete the 4-ste
 1. Validate links and prose paths: `cd ~/Workspace/tools/pstack-claude && node tools/validate-skills.mjs plugins/pstack/skills`
 2. Sync local Antigravity skills: `bash ~/Workspace/tools/pstack-claude/tools/sync-agy-skills.sh`
 3. Verify project playbook anchors from the active repository root (when `.agents/playbooks/` exists): `node ~/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs`
-4. Commit and push to `origin/main` in `~/Workspace/tools/pstack-claude` (re-run step 2 after committing so `.pstack-skills-sha` records the clean commit SHA). Only update a repository's cloud `pstack_ref` when that repository's cloud agents need the new commit immediately.
+4. Commit and push to `origin/main` in `~/Workspace/tools/pstack-claude` (re-run step 2 after committing so `.pstack-skills-sha` records the clean commit SHA). Only update a repository's cloud `pstack_ref` when that repository's cloud agents need the new commit immediately. Cloud thin launchers uploaded to Antigravity **Customizations > Skills** auto-pull `origin/main` and only need regenerating via `bash ~/Workspace/tools/pstack-claude/tools/build-agy-cloud-skills.sh` when adding or changing which `/` commands are uploaded.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
