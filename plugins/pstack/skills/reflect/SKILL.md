@@ -1,6 +1,6 @@
 ---
 name: pstack-reflect
-description: "【复盘沉淀】从当前对话提炼经验并更新到对应 skill。"
+description: "【复盘沉淀】从当前对话提炼经验，按本机/云端路由为 skill 更新或待办 GitHub Issue。"
 ---
 
 # Reflect
@@ -17,11 +17,15 @@ On Vibe, read the [platform mapping](../poteto-mode/references/vibe-tools.md), i
 
 ## Personal fork placement
 
-In this personal `pstack` fork (`~/Workspace/tools/pstack-claude`, remote `origin` at `heartInsert/pstack-claude`), route each approved finding by scope before editing:
+In this personal `pstack` fork (`~/Workspace/tools/pstack-claude`, remote `origin` at `heartInsert/pstack-claude`), route each finding by scope and session persistence (see [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md)):
 
-- **Single-repository learnings** (project skills under `.agents/skills/`, repo playbooks under `.agents/playbooks/`, or repo rules in `AGENTS.md`): edit the target file in place inside the active repository. This works in both local and cloud sessions; always wait for user approval before editing.
-- **Cross-project `pstack` learnings — local machine** (when `~/Workspace/tools/pstack-claude` exists): edit the source file under `~/Workspace/tools/pstack-claude/plugins/pstack/skills/<skill>/SKILL.md` or [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md) instead of editing `~/.gemini/config/skills/` copies directly. Keep upstream `poteto-mode/SKILL.md` and `playbooks/*.md` untouched unless fixing an actual upstream or adapter bug. After approval and editing, run `node tools/validate-skills.mjs plugins/pstack/skills` and `bash tools/sync-agy-skills.sh` in `~/Workspace/tools/pstack-claude`, verify project playbook anchors (`node ~/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs`) when `.agents/playbooks/` exists, and commit/push to `origin/main` only when the user approves pushing.
-- **Cross-project `pstack` learnings — cloud / remote session** (when `~/Workspace/tools/pstack-claude` is absent): never write ephemeral edits into `$HOME/.gemini/config/skills/` and never push across repositories. Output a ready-to-apply patch summary (target path in `heartInsert/pstack-claude`, exact proposed change, and rationale) so the user can apply it locally or in a dedicated `heartInsert/pstack-claude` session.
+- **Single-repository learnings** (project skills under `.agents/skills/`, repo playbooks under `.agents/playbooks/`, or repo rules in `AGENTS.md`):
+  - **Local machine or active unmerged PR branch**: edit the target file in place inside the active repository after user approval.
+  - **Ephemeral cloud / read-only / post-merge session** (where local edits will not persist without opening a new PR): propose filing or updating a GitHub Issue in the active repository instead of leaving unpushed edits behind.
+- **Cross-project `pstack` learnings — local machine** (when `~/Workspace/tools/pstack-claude` exists): edit the source file under `~/Workspace/tools/pstack-claude/plugins/pstack/skills/<skill>/SKILL.md` or [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md) instead of editing `~/.gemini/config/skills/` copies directly. Keep upstream `poteto-mode/SKILL.md` and `playbooks/*.md` untouched unless fixing an actual upstream or adapter bug. After approval and editing, run `node tools/validate-skills.mjs plugins/pstack/skills` and `bash tools/sync-agy-skills.sh` in `~/Workspace/tools/pstack-claude`, verify project playbook anchors (`node ~/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs`) when `.agents/playbooks/` exists, and commit/push to `origin/main` only when the user approves pushing (re-running `bash tools/sync-agy-skills.sh` after committing so `.pstack-skills-sha` records the clean commit SHA).
+- **Cross-project `pstack` learnings — cloud / remote session** (when `~/Workspace/tools/pstack-claude` is absent): never write ephemeral edits into `$HOME/.gemini/config/skills/` and never push across repositories. Propose filing a GitHub Issue in the active repository (titled with `[pstack]`, including the target path in `heartInsert/pstack-claude`, exact proposed change summary, and transcript evidence) so the improvement persists across ephemeral containers; if GitHub issue access is unavailable, output the ready-to-apply patch summary in chat.
+- **Backlog and deferred defects** (items better enforced by lint, CI checks, scripts, types, or tests, plus real code or tooling bugs surfaced during the session): propose filing a GitHub Issue in the active repository rather than stuffing workarounds into prose.
+- **Duplicate check and approval gate**: before presenting the reflection report, run read-only `gh issue list --state all --search "<keywords>"` checks for every proposed issue so the report distinguishes **New issue** vs **Comment on `#id`**. Present numbered proposals across **Skill / Rule Edits**, **GitHub Issues (Backlog / Cloud / Deferred Bugs)**, and **Rejected**, including transcript evidence, proposed action, and Done Means. Never edit files or create/comment on GitHub Issues before user approval; after approval, execute only the approved items, follow the active repository's issue and project-board conventions when documented, and leave newly filed issues in backlog (`Inbox` / `Ready`) without claiming them.
 
 Mine this conversation for durable learnings and route each to an edit on an existing skill.
 
