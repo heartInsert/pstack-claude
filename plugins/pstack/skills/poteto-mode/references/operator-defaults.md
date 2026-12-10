@@ -22,9 +22,10 @@ Cross-project working conventions for this personal `pstack` fork. Keep project-
 
 ## Session reflection and issue tracking
 
-- During `reflect`, route each durable finding by persistence boundary rather than forcing everything into prose:
-  - **Skill / rule edit**: judgment calls, workflow gaps, or skill-trigger description fixes that remain valid in six months and can be persisted in the current session.
-  - **GitHub Issue in the active repository**: structural backlog items (lint, CI gate, script, type, or test enforcement), deferred repo bugs or tooling defects surfaced during the session, and durable skill/rule improvements that cannot be persisted locally (such as cross-project `pstack` changes or single-repo rule edits in an ephemeral cloud container without an active PR).
-  - **Rejected**: one-offs, already-documented rules, and fast-drifting details (SHAs, versions, counts) — neither edit skills nor open issues.
+- During `reflect`, cross-check external artifacts produced in the session (PR `head_sha`, recorded verification/review evidence, Issue/board state) alongside the transcript (or `.system_generated/tasks/task-*.log` + `git`/`gh` records on AGY Cloud where `transcript.jsonl` is absent), and cap output to at most **5** high-signal proposals routed by persistence boundary rather than forcing everything into prose:
+  - **Subtract / Prune**: delete or trim outdated, conflicting, or already script/CI-enforced prose to prevent rule bloat.
+  - **GitHub Issue in the active repository (Encode in Structure / Cloud / Deferred Bugs)**: structural backlog items (lint, CI gate, script, type, or test enforcement), any rule already documented in prose that was still violated (**repeat-offense escalation** — never repeat prose), deferred repo bugs or tooling defects, and durable skill/rule improvements that cannot be persisted locally (cross-project `pstack` changes or single-repo edits in an ephemeral cloud container without an active PR).
+  - **Skill / rule edit**: judgment calls, review lenses, workflow gaps, or skill-trigger description fixes that cannot be mechanically enforced, remain valid in six months, and can be persisted in the current session.
+  - **Rejected**: one-offs, already-documented rules with no recurrence, and fast-drifting details (SHAs, versions, counts) — neither edit skills nor open issues.
 - Before proposing any GitHub Issue, run a read-only search (`gh issue list --state all --search`) for duplicates and propose either creating a new issue or commenting on an existing `#id`.
 - Wait for explicit user approval before editing any skill or creating/commenting on any GitHub Issue. After approval, follow the active repository's issue templates, labels, and project-board rules when present; file reflection issues as backlog (`Inbox` / `Ready`) without claiming them for immediate coding.
