@@ -9,7 +9,7 @@ The Antigravity CLI (`agy`) loads the native pstack plugin manifest, the skills,
 | Read a file | `read_file` |
 | Create a file | `write_file` |
 | Edit a file | `edit_file` |
-| Run a shell command | `run_command` (and `manage_task` to inspect, send input to, or kill background tasks) |
+| Run a shell command | `run_command` (and `manage_task` to inspect, send input to, or kill background tasks). When watching CI or long-running jobs in the background on AGY remote devboxes, avoid interactive `--watch` commands that print `Press Ctrl+C to quit.` with silent intervals of 5 seconds or more (such as `gh pr checks <pr> --watch --interval 5`), because they repeatedly trigger AGY's 5-second idle-prompt detection. Use `gh run watch <run_id> --compact --exit-status` or quiet non-interactive polling instead. |
 | Search file contents / find files | Run `rg` to search file contents and `rg --files` or `fd` to find files via `run_command` |
 | Fetch a URL / search the web | `search_web` or `curl` via `run_command` |
 | Invoke a skill (the `Skill` tool, `/command`) | Use `read_file` on the path in the `<skills>` catalog. Read `poteto-mode/SKILL.md` in full: the native loader includes only the first 24,000 bytes of a skill body. |
