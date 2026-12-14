@@ -1,343 +1,104 @@
-# pstack
+# pstack (Personal Antigravity Engineering Kit)
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow?logo=buy-me-a-coffee&logoColor=white)](https://buymeacoffee.com/codenyer)
-[![Mentioned in Awesome Claude Code](https://awesome.re/mentioned-badge.svg)](https://github.com/hesreallyhim/awesome-claude-code)
+独立演进的个人 **Antigravity 原生工程方法论内核**（源仓：`heartInsert/pstack-claude`）。
 
-Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) is an opinionated Cursor skill stack that improves agent outcomes. This is a port for Claude Code, Codex, Pi, GitHub Copilot, Muse, and other agent harnesses. It tracks upstream and also carries named policy forks, each declared in [`tools/forks.json`](tools/forks.json).
+核心原则：**通用工程能力留在内核，所有项目特性留在各业务仓库**。跨项目零耦合、零其他 IDE 翻译包袱、基于标准 5 槽位适配任意仓库。
 
-Tell `poteto-mode` your goal and it will invoke the correct workflow for the task. It keeps your code concise, simple and verified.
+---
 
-For concurrency bugs and invariants that tests cannot reach, `/create-formal-verification-skill` picks the riskiest property in your code, verifies it with a tool that fits, and leaves a project skill the next agent reruns. The separate [agent-formal-verify](https://github.com/michael-denyer/agent-formal-verify) plugin goes deeper on the method, with guided TLA+ model checking, Lean proofs, and Kani for Rust.
-
-## Built for Claude Code
-
-This port translates upstream's Cursor skills for Claude Code before installation. [Upstream's Claude Code install](https://github.com/cursor/plugins/tree/ca782ed/harness/pstack/claude-code) asks agents to translate Cursor names at runtime, using extra tokens and relying on them to apply the mapping correctly. This port also adds a SessionStart hook that routes tasks to `poteto-mode`.
-
-## Install
-
-### Any harness: npm or Homebrew
-
-```shell
-npx open-pstack
-```
-
-Or install it once and run it by name:
-
-```shell
-npm install -g open-pstack
-open-pstack
-```
-
-With Homebrew:
-
-```shell
-brew install michael-denyer/tap/open-pstack
-```
-
-`open-pstack` needs Node 20 or later; Homebrew installs Node for you. It finds the agent harnesses on your `PATH` and shows a picker. Press Enter to install into the ones it found, or choose others by number or id, then confirm the planned steps. It runs the same recipe as each harness's section below.
-
-| Option | Effect |
-| --- | --- |
-| `--only claude,pi` | Install into the named harnesses without the picker. Each section below gives its id. |
-| `--yes` | Install into every detected harness without asking. |
-| `--dry-run` | Print every step without running or writing anything. |
-| `--list` | Show each harness id and whether it was detected. |
-
-The shared `~/.agents/skills` directory (id `skills`) is never chosen by default, because Codex and OpenCode read it as well as their own plugin and would load each skill twice. Choose it for Gemini CLI, Prime Agent, or DeepSeek Harness.
-
-Muse, Grok Build, MiniMax Code, Antigravity, Vibe, and the shared skills directory install from a local copy of the plugin, so no clone is needed. `open-pstack` stages the copy that ships with it at `~/.local/share/open-pstack/pstack`, or under `XDG_DATA_HOME` when that is set, and stages a copy without `agents/` at `pstack-agy` beside `pstack` for Antigravity. To update, upgrade the installer (`npm update -g open-pstack` or `brew upgrade open-pstack`) and run `open-pstack` again. That refreshes the staged copy, so the shared skills links pick up the new version and any new skills. Plugins that a harness installed itself update through that harness, as its section below describes. See [Install with open-pstack](docs/reference.md#install-with-open-pstack) for uninstalling.
-
-### One harness at a time
-
-<details>
-<summary><strong>Claude Code</strong></summary>
-
-Run in Claude Code 2.1.292 or later:
+## 一、两层架构：内核 vs 项目外设
 
 ```text
-/plugin marketplace add michael-denyer/pstack-claude
-/plugin install pstack@pstack-claude
+1. 个人通用内核（本仓库 -> 同步至本机 ~/.gemini/config/skills/ 与 AGY Cloud 个人薄入口）
+   ├── plugins/pstack/skills/          # 44 个纯 Antigravity 原生技能（含 poteto-mode、thermos、architect、reflect 等）
+   │   └── poteto-mode/
+   │       ├── SKILL.md                # 总控编排 + 5 个标准项目扩展槽定义
+   │       ├── references/
+   │       │   ├── operator-defaults.md     # 跨项目个人默认习惯（不含单项目假设）
+   │       │   ├── agy-tools.md             # Antigravity 专项约束与云端 devbox 回退
+   │       │   ├── principles.md            # 24 条工程原则汇总（不占 / 菜单）
+   │       │   └── project-adapter-guide.md # 新项目接入规范与可直接套用模板（供 Agent 读取）
+   │       └── scripts/
+   │           └── check-workflow.mjs       # 校验项目的 .agents/workflow.md（向后兼容旧 playbooks）
+   └── tools/
+       ├── sync-agy-skills.sh          # 本机一键同步到 ~/.gemini/config/skills/
+       ├── build-agy-cloud-skills.sh   # 生成 AGY Remote Agents 跨项目云端薄入口
+       └── validate-skills.mjs         # 校验 frontmatter、<=24KB 上限与内部链接
+
+2. 各业务项目仓库（零内核锁定，行业通用接口）
+   ├── Level 0（零配置）：什么都不用建，直接跑 /pstack-poteto-mode
+   ├── Level 1（推荐，80% 项目）：根目录 AGENTS.md + 可选 .agents/skills/verify/SKILL.md
+   └── Level 2（重度治理大仓）：Level 1 + .agents/workflow.md（5 槽位）+ 业务专属 skills
 ```
 
-Claude Code leaves auto-update off for third-party marketplaces, so pstack stays on the version you installed. To turn it on, run `/plugin`, open the **Marketplaces** tab, select `pstack-claude`, and choose **Enable auto-update**. To update once by hand, run `claude plugin update pstack@pstack-claude`.
+---
 
-Or: `npx open-pstack --only claude`.
+## 二、新项目接入规范（3 档渐进）
 
-</details>
+开新项目时，只需要让 Agent 读取已安装的 `poteto-mode/references/project-adapter-guide.md`（或直接对它说“按 pstack 规范帮我初始化这个项目的 `AGENTS.md`”），即可自动套用标准模板。
 
-<a id="codex"></a>
-<details>
-<summary><strong>Codex</strong></summary>
+### 1. 规则归属三分法
+- **放本仓库（内核）**：在 **≥2 个项目**都成立的工程习惯、审查视角或 Antigravity 运行时防错（**Rule of Two**）。
+- **放目标项目 `AGENTS.md`**（Antigravity 自动注入系统规则）：项目静态事实——目录结构、构建/测试命令、Git 合并策略（`--merge` 或 `--squash`）、人工审批红线。
+- **放目标项目 `.agents/skills/verify/SKILL.md`**：项目专属的真实验证驱动（起服务、跑单测、浏览器/模拟器截图、环境清理）。
+- **放目标项目 `.agents/workflow.md`**（仅 Level 2 复杂仓库需要）：按 5 个标准槽位声明必须在生命周期各阶段执行的项目钩子，**不重复抄写 `AGENTS.md` 中的静态事实**。
 
-Run in your terminal:
+### 2. `.agents/workflow.md` 5 槽位契约
 
-```shell
-codex plugin marketplace add michael-denyer/pstack-claude
-codex plugin add pstack@pstack-claude
-```
+全部槽位均为可选，缺省时 `poteto-mode` 自动回退到通用默认：
 
-Invoke a skill by typing `$` and its name, such as `$poteto-mode` or `$babysit`, then choosing its entry, which inserts `$pstack:<name>`. `/skills` lists every skill.
+| 槽位标题 | 职责 | 缺省默认行为 |
+| :--- | :--- | :--- |
+| `## Preflight` | 开工前检查（如建单、抢锁、worktree 约定） | 仅检查 `git status --short --branch` 与干净工作区 |
+| `## Development` | 契约优先顺序、领域不变量、迁移纪律 | 按常规最小改动推进 |
+| `## Verify` | 专属调度器、模拟器/真机截图门禁、清理动作 | 优先跑 `.agents/skills/verify/`，否则按 `AGENTS.md` 命令实测 |
+| `## Land` | PR 证据校验、CI 等待脚本、合并方式、看板收敛 | 遵循仓库现有合并习惯，高危发布/迁移/凭据保持人工审批 |
+| `## Reflect` | 会话复盘后的 Issue / 看板沉淀路由 | 直接输出补丁或更新本地文档，仅在仓库使用 GitHub Issues 时查重建单 |
 
-Or: `npx open-pstack --only codex`.
-
-</details>
-
-<details>
-<summary><strong>Pi</strong></summary>
-
-Run in your terminal, with Pi 1.5.1 or later:
-
-```shell
-pi install git:github.com/michael-denyer/pstack-claude
-```
-
-The package loads the skills and the pstack Pi extension, which adds the subagent, question, and wake-up tools the skills use, plus `/loop` and the routing instruction. Invoke a skill with `/skill:<name>`.
-
-Or: `npx open-pstack --only pi`.
-
-</details>
-
-<details>
-<summary><strong>GitHub Copilot</strong></summary>
-
-Run in your terminal:
-
-```shell
-copilot plugin marketplace add michael-denyer/pstack-claude
-copilot plugin install pstack@pstack-claude
-```
-
-This installs pstack for the Copilot CLI and the GitHub Copilot app, which share `~/.copilot`. Start a new session afterwards. Copilot ships no default pstack models, so the first skill that needs one runs `setup-pstack` to pick from the models your account lists, and later sessions reuse that choice.
-
-The Copilot build is tested on Copilot CLI 1.0.87 through 1.0.92. On those versions the routing hook's context reaches the session alongside other plugins' session-start context. If a later version keeps only one plugin's context, `setup-pstack` offers a [standing instruction](plugins/pstack/skills/setup-pstack/copilot.md#wire-it-in) for `~/.copilot/copilot-instructions.md` instead. On 1.0.92, once the CLI caches its computer-use experiment assignment, `copilot -p` sessions list no plugin skills and a `skill` call returns "Skill not found". Interactive sessions, the hooks, and the agents are unaffected.
-
-Or: `npx open-pstack --only copilot`.
-
-</details>
-
-<details>
-<summary><strong>Muse</strong></summary>
-
-Run in your terminal:
-
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-muse plugins install ./plugins/pstack
-muse plugins approve pstack
-```
-
-The first command installs the native Muse plugin bundle. The second approves its `SessionStart` hook and agent definitions, which Muse runs only after approval. Start a new session afterwards. Invoke a skill with `/<name>` (for example `/poteto-mode`), which Muse lists for each user-invocable skill.
-
-Or, without a clone: `npx open-pstack --only muse`.
-
-</details>
-
-<details>
-<summary><strong>OMP</strong></summary>
-
-Run in your terminal:
-
-```shell
-omp plugin marketplace add michael-denyer/pstack-claude
-omp plugin install --scope user pstack@pstack-claude
-```
-
-Restart OMP after installing, disabling, or uninstalling pstack. OMP 18.16.0 shares one plugin cache across scopes, so an upgrade or removal can affect other installations; inspect their source and scope before changing them. See [OMP issue 16827](https://github.com/can1357/oh-my-pi/issues/16827).
-
-Or: `npx open-pstack --only omp`.
-
-</details>
-
-<details>
-<summary><strong>Kimi Code CLI</strong></summary>
-
-After a release containing `kimi.plugin.json` is published, close other Kimi sessions and install it in a fresh Kimi Code CLI session:
-
-```text
-/plugins install https://github.com/michael-denyer/pstack-claude
-/reload
-```
-
-To test an unreleased checkout, use `/plugins install /absolute/path/to/pstack-claude` instead, followed by `/reload`; Kimi copies the whole checkout, including Git metadata and local files, so use a clean, reviewed copy. To update, close other Kimi sessions, reinstall from the same source in a fresh session, and run `/reload`. Invoke a skill as `/skill:pstack:poteto-mode`; see the [Kimi mapping](plugins/pstack/skills/poteto-mode/references/kimi-tools.md) for tool guidance.
-
-`open-pstack --only kimi` prints these steps; Kimi installs plugins only from inside a session.
-
-</details>
-
-<details>
-<summary><strong>Grok Build</strong></summary>
-
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-grok plugin install "$PWD/plugins/pstack" --trust
-grok plugin enable pstack
-```
-
-Start a new session and use `/poteto-mode` to load the skill explicitly. To update a local install, quit Grok sessions, inspect `grok plugin details pstack` and back up any edits in the installed copy, pull the checkout, run `grok plugin uninstall pstack --keep-data`, and repeat the last two commands. If pstack was disabled, disable it again before restarting. `grok plugin update` does not refresh a local install.
-
-Or, without a clone: `npx open-pstack --only grok`.
-
-</details>
-
-<details>
-<summary><strong>MiniMax Code</strong></summary>
-
-For a first install, check that `${MINIMAX_DATA_DIR:-$HOME/.minimax}/plugins/pstack` does not already exist. Then run in your terminal:
-
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-mkdir -p "${MINIMAX_DATA_DIR:-$HOME/.minimax}/plugins"
-cp -R plugins/pstack "${MINIMAX_DATA_DIR:-$HOME/.minimax}/plugins/pstack"
-```
-
-MiniMax Code loads each directory under `plugins/` in its data directory as a local plugin, and reads pstack through its Claude Code reader with the skills, agents, and routing hook. `mcode plugin list` shows it as `pstack@local`. To update, record its enabled state, quit every `mcode` process, and move `plugins/pstack` to an unused path outside `plugins/`. Run `git pull` and the `cp` line again. Check `mcode plugin list` and restore the previous enabled state if needed.
-
-Or, without a clone: `npx open-pstack --only minimax`.
-
-</details>
-
-<details>
-<summary><strong>OpenCode 2</strong></summary>
-
-Clone the repository, then add the absolute path to `plugins/pstack/opencode` to the existing `plugins` array in `~/.config/opencode/opencode.jsonc`. On Windows, use a path such as `C:/Users/name/pstack-claude/plugins/pstack/opencode`. Restart OpenCode after checkout updates.
-
-Alternatively, install, check, or update the native Git package:
+校验任意项目的 `.agents/workflow.md`：
 
 ```bash
-opencode plugin add 'github:michael-denyer/pstack-claude#main'
-opencode plugin check 'github:michael-denyer/pstack-claude#main'
-opencode plugin update 'github:michael-denyer/pstack-claude#main'
+node "$HOME/.gemini/config/skills/poteto-mode/scripts/check-workflow.mjs" "$PWD"
 ```
 
-A commit-pinned reference does not advance. If a check immediately after installation reports no package plugins, wait for the server to load it and check again.
+---
 
-If you previously installed pstack skills into `~/.agents/skills`, inspect the links and remove only those pointing to your pstack checkout before using the plugin.
+## 三、本机同步、云端部署与日常维护
 
-The plugin registers `pstack-` skill IDs, registers the bundled agents as subagents under their Claude Code names, such as `pstack:poteto-agent`, and adds routing in root sessions. If routing is missing, run `opencode api get /api/skill` and check that each `pstack-` path belongs to this plugin. Resolve any conflicting skill before manually invoking that ID. Use `session hook: off` in the OpenCode model sheet to disable routing. To remove the plugin, remove its configured path and restart the service, or use `opencode plugin remove` with the exact Git specifier. OpenCode 1 is unsupported. See the [OpenCode mapping](plugins/pstack/skills/poteto-mode/references/opencode-tools.md).
+### 1. 修改内核后的 4 步闭环（本机）
 
-Or: `npx open-pstack --only opencode`.
+```bash
+cd ~/Workspace/tools/pstack-claude
 
-</details>
+# 1. 校验 frontmatter、<=24KB 体积上限、内部链接与路径
+node tools/validate-skills.mjs plugins/pstack/skills
 
-<details>
-<summary><strong>Antigravity (agy)</strong></summary>
+# 2. 同步至本机 Antigravity 全局目录（保留你的其他非 pstack 自定义技能）
+bash tools/sync-agy-skills.sh
 
-Run in your terminal:
+# 3. 如有在用的 Level 2 项目，校验其 workflow 槽位
+node ~/.gemini/config/skills/poteto-mode/scripts/check-workflow.mjs /path/to/repo
 
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-stage=$(mktemp -d)
-cp -R plugins/pstack "$stage/pstack"
-rm -rf "$stage/pstack/agents"
-agy plugin install "$stage/pstack"
-rm -rf "$stage"
+# 4. 提交并推送至 origin/main，然后重跑一次 sync 记录干净的提交 SHA
+git add -A && git commit -m "..." && git push origin main
+bash tools/sync-agy-skills.sh
 ```
 
-This installs the native Antigravity plugin bundle (`skills` and `SessionStart` routing hook) into `~/.gemini/config/plugins/pstack` without `agents/`. Antigravity bills plugin agents at the custom-agent rate ([antigravity-cli#1890](https://github.com/google-antigravity/antigravity-cli/issues/1890)), and [`agy-tools.md`](plugins/pstack/skills/poteto-mode/references/agy-tools.md) routes subagents through built-in `self` and `research` instead.
+### 2. AGY 云端（Remote Agents）跨项目使用
 
-Or, without a clone: `npx open-pstack --only agy`.
-
-</details>
-
-<details>
-<summary><strong>Vibe</strong></summary>
-
-Run in your terminal:
-
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-mkdir -p "${VIBE_HOME:-$HOME/.vibe}/plugins"
-cp -R plugins/pstack "${VIBE_HOME:-$HOME/.vibe}/plugins/pstack"
-cp plugins/pstack/vibe/plugin.json "${VIBE_HOME:-$HOME/.vibe}/plugins/pstack/plugin.json"
-cp -R plugins/pstack/vibe/ai.mistral.vibe "${VIBE_HOME:-$HOME/.vibe}/plugins/pstack/ai.mistral.vibe"
+```bash
+# 生成轻量云端薄入口（默认：pstack-poteto-mode, pstack-reflect, pstack-thermos, pstack-ketchup）
+bash ~/Workspace/tools/pstack-claude/tools/build-agy-cloud-skills.sh
 ```
 
-Vibe's native plugin format needs its manifest at the plugin root, so the two `vibe/` lines copy the Vibe build over the shared tree. The plugin then registers each skill as `pstack:<name>`, adds the poteto-mode mandate at session start, and loads the four bundled agents as subagent configurations. See the [Vibe mapping](plugins/pstack/skills/poteto-mode/references/vibe-tools.md).
+将 `dist/agy-cloud-skills/` 下的目录上传到 Antigravity **Customizations > Skills**（Global）。之后在任意云端项目里直接调用 `/` 命令，都会自动拉取本仓最新内核并叠加当前仓库的 `AGENTS.md` / `.agents/workflow.md` / `.agents/skills/verify/`。
 
-Vibe keeps its plugins under `$VIBE_HOME/plugins` when `VIBE_HOME` is set, and under `~/.vibe/plugins` otherwise. Set `VIBE_HOME` to an absolute path or one that starts with `~/`, or with `~\` on Windows. The pstack installer and session-start hook ignore any other relative value, and the installer prints a warning when it does. To update, run `git pull`, then move `${VIBE_HOME:-$HOME/.vibe}/plugins/pstack` to an unused path outside that `plugins/` folder before repeating the three copy lines, because `cp -R` into the existing directory nests a second copy inside it and Vibe keeps loading the old files. Or run `npx open-pstack --only vibe`, which stages a fresh copy. Run `/reload-plugins` in a session to pick up the change.
+> 仅在调整“上传哪些 `/` 命令”或修改薄入口脚本本身时，才需要重新生成并覆盖上传云端薄入口；日常内核更新会自动随 `origin/main` 生效（锁定特定 SHA 的 Level 2 项目除外）。
 
-Or, without a clone: `npx open-pstack --only vibe`.
+---
 
-</details>
+## 四、演进纪律
 
-<a id="deepseek-harness"></a>
-<details>
-<summary><strong>DeepSeek Harness (skills-only)</strong></summary>
-
-Use the [shared skills installation](#other-harnesses) below to link each pstack skill directory into `~/.agents/skills/`, which DSH discovers by default. Ask for `poteto-mode` by name and use the [DSH mapping](plugins/pstack/skills/poteto-mode/references/dsh-tools.md), regardless of the model provider. This skills-only installation adds no native DSH bundle, Pi extension, routing hook, or role sheet.
-
-Or, without a clone: `npx open-pstack --only skills`.
-
-</details>
-
-<a id="other-harnesses"></a>
-<details>
-<summary><strong>Other harnesses</strong></summary>
-
-Gemini CLI, Prime Agent, DeepSeek Harness skills-only installs, and skills-only Codex installs read skills from `~/.agents/skills/`. Run in your terminal:
-
-```shell
-git clone https://github.com/michael-denyer/pstack-claude
-cd pstack-claude
-mkdir -p ~/.agents/skills
-for s in plugins/pstack/skills/*/; do
-  target=~/.agents/skills/"$(basename "$s")"
-  test -e "$target" || test -L "$target" || ln -s "$(pwd)/$s" "$target"
-done
-```
-
-To update, run `git pull` in the clone, then run the `for` loop again to link skills added since the last run. These installs have no routing hook, so ask for `poteto-mode` by name or add a standing instruction to the harness's instruction file. See [shared installation](docs/reference.md#shared-skills-installation) for per-harness notes and uninstalling.
-
-Or, without a clone: `npx open-pstack --only skills`.
-
-</details>
-
-### Configure
-
-pstack provides automatic routing on Claude Code, Codex, GitHub Copilot, Muse, MiniMax Code, Antigravity, Pi, Kimi Code CLI, OMP, and OpenCode 2. The runtimes deliver the instruction at different points: Kimi adds it while the plugin is enabled, OMP adds it before each main-agent turn, and OpenCode adds it at each model step in root sessions. Grok Build exposes a routing hint through a skill description; the model may not follow it. Codex requires hook trust through `/hooks`, and Muse requires `muse plugins approve pstack`. Other harnesses have no automatic routing.
-
-Run `setup-pstack` to turn automatic routing on or off, change model defaults, or set a reasoning effort per role (`arena runners: opus @xhigh, fable @max`). On OMP, the session hook setting applies globally across profiles; on Kimi, enable or disable the plugin to control routing. See the [routing reference](docs/reference.md#automatic-routing).
-
-## Getting started
-
-```text
-Use poteto-mode to fix the search filter resetting when I change pages.
-```
-
-For a bug, it reproduces the failure, uses `how` and `why` to investigate, delegates the fix, then reruns the failing case. If the fix crosses a function boundary, it brings in `architect` before implementation. You receive the fix and the failing and passing evidence.
-
-A localized bug with a demonstrated cause can use the [focused-fix exception](plugins/pstack/skills/poteto-mode/playbooks/bug-fix.md#focused-fix-exception). One delegate investigates and implements the correction when it preserves existing interfaces and state semantics and has a focused regression check. Reproduction, verification, and required independent review still apply; a small patch alone does not qualify.
-
-[Other playbooks](plugins/pstack/skills/poteto-mode/SKILL.md#playbooks) cover planning, features, refactoring, performance issues, investigations, prototypes, PR maintenance, shipping, and longer projects.
-
-![poteto-mode on Claude Code, Codex, and Pi turns a request into verified work. Choose a playbook, plan and delegate with architect, arena, or swarm, then review and verify with interrogate, tests, and measurements. Project playbooks customize the workflow, and setup-pstack configures the model and reasoning effort per role. Supporting skills include how, why, and unslop.](assets/pstack-overview.png)
-
-## Details
-
-- [Skills and slash commands](docs/reference.md#slash-commands)
-- [Runtime setup](docs/reference.md#runtime-support)
-- [Models and dependencies](docs/reference.md#configuration-and-dependencies)
-- [Maintenance and port scope](docs/reference.md#maintenance)
-
-## Data handling
-
-pstack has no server or telemetry. Anything its skills ask your agent to read, including session transcripts, goes to your model provider. Scripts run locally, and PR tools use your GitHub CLI login.
-
-This port has no automatic agent-diary reporting or diary opt-in setting. For a local decision trail, ask for [`show-me-your-work`](plugins/pstack/skills/show-me-your-work/SKILL.md). Longer or unattended workflows also invoke it. The trail stays uncommitted by default. If the trail is committed and pushed to a shared PR, anyone with access to the PR can read it.
-
-To share feedback, submit a short, manually reviewed report through [GitHub issues](https://github.com/michael-denyer/pstack-claude/issues). Include the pstack version, runtime, relevant workflow, and observed result. Remove credentials, customer data, private repository links, and sensitive log or configuration values before posting; share a summary instead of raw transcripts.
-
-## Contributing
-
-Thanks for helping make this port better. Bug reports, documentation fixes, and runtime improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks and where your change belongs. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
-
-To support maintenance of this port, [buy the maintainer a coffee](https://buymeacoffee.com/codenyer).
-
-## License
-
-This port, including its modifications and additions, is also [MIT-licensed](LICENSE), © 2026 Michael Denyer. Original pstack © 2026 Lauren Tan; imported cursor-team-kit and thermos skills © 2026 Cursor. See [LICENSE-cursor-team-kit](LICENSE-cursor-team-kit), [LICENSE-thermos](LICENSE-thermos), and [NOTICE.md](NOTICE.md).
+1. **Rule of Two**：单项目特例永远留在那个项目里；至少在第二个项目再次遇到时，再抽象回本内核。
+2. **原生 Antigravity 优先**：始终使用内置 `self` / `research` 子 Agent（避免自定义 Agent 4x 计费），按需使用 `update_steps`、`run_workflow`、`artifacts`，不引入其他 IDE 兼容层。
+3. **持续做减法**：随模型能力提升，定期通过 `/pstack-reflect` 删除过时微操提示，保持每个 `SKILL.md` 简洁且远低于 24 KB。
