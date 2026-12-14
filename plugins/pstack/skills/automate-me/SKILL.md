@@ -1,125 +1,33 @@
 ---
 name: pstack-automate-me
-description: "【沉淀个人风格】把你的工作偏好整理成专属的 -mode 技能。"
+description: "【沉淀个人风格】把你的工作偏好整理成跨项目默认或项目规则。"
 ---
 
-# Automate me
+# Automate me (Antigravity Native)
 
-On Codex, read the [platform mapping](../poteto-mode/references/codex-tools.md), including its per-skill notes, before following this skill.
+Turn recurring user working conventions into durable rules placed at the exact right boundary (personal kernel vs single repository), following `agy-customizations` and `../unslop/SKILL.md`.
 
-On GitHub Copilot, read the [platform mapping](../poteto-mode/references/copilot-tools.md), including its per-skill notes, before following this skill.
+## Placement Boundary (Rule of Two)
 
-On Muse, read the [platform mapping](../poteto-mode/references/muse-tools.md), including its per-skill notes, before following this skill.
+Classify every preference before writing:
 
-On Antigravity, read the [platform mapping](../poteto-mode/references/agy-tools.md), including its per-skill notes, before following this skill.
+- **Cross-project working conventions** (reply style, planning tables, safety gates, delegation habits that hold across >=2 projects): update [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md) inside `~/Workspace/tools/pstack-claude` instead of creating a duplicate `-mode` skill or editing `~/.gemini/config/skills/` directly.
+- **Cross-project standalone repeatable workflows**: create `plugins/pstack/skills/<task-name>/SKILL.md` in `~/Workspace/tools/pstack-claude` (keep under 24 KB).
+- **Single-repository rules** (repo merge method, issue/board tracker, freezes, release scripts, platform constraints): write them to that repository's `AGENTS.md` or `.agents/workflow.md`, never into the personal kernel.
 
-## Personal fork placement
-
-In this personal `pstack` fork (`~/Workspace/tools/pstack-claude`, remote `origin` at `heartInsert/pstack-claude`), classify each preference before writing so upstream `poteto-mode/SKILL.md` and `playbooks/*.md` stay clean for upstream merges and below the 24 KB skill limit:
-
-- **Cross-project working conventions** (reply style, planning tables, merge/deploy gates, delegation habits): update [`../poteto-mode/references/operator-defaults.md`](../poteto-mode/references/operator-defaults.md) inside `~/Workspace/tools/pstack-claude` instead of creating a project-local `-mode` skill or editing `~/.gemini/config/skills/` copies directly.
-- **Cross-project standalone task workflows** (one repeatable procedure, not a general style): create a dedicated skill directory `plugins/pstack/skills/<task-name>/SKILL.md` in `~/Workspace/tools/pstack-claude`.
-- **Single-repository rules** (repo-specific freezes, release scripts, platform constraints): write them to that repository's `.agents/playbooks/` or `AGENTS.md`, never into the personal `pstack` fork.
-
-After editing the personal `pstack` source repository, always complete the 4-step sync loop:
-1. Validate links and prose paths: `cd ~/Workspace/tools/pstack-claude && node tools/validate-skills.mjs plugins/pstack/skills`
+After editing `~/Workspace/tools/pstack-claude`, run the 4-step sync loop:
+1. Validate: `cd ~/Workspace/tools/pstack-claude && node tools/validate-skills.mjs plugins/pstack/skills`
 2. Sync local Antigravity skills: `bash ~/Workspace/tools/pstack-claude/tools/sync-agy-skills.sh`
-3. Verify project playbook anchors from the active repository root (when `.agents/playbooks/` exists): `node ~/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs`
-4. Commit and push to `origin/main` in `~/Workspace/tools/pstack-claude` (re-run step 2 after committing so `.pstack-skills-sha` records the clean commit SHA). Only update a repository's cloud `pstack_ref` when that repository's cloud agents need the new commit immediately. Cloud thin launchers uploaded to Antigravity **Customizations > Skills** auto-pull `origin/main` and only need regenerating via `bash ~/Workspace/tools/pstack-claude/tools/build-agy-cloud-skills.sh` when adding or changing which `/` commands are uploaded.
-
-A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
-
-This skill orchestrates three others: an inline mining pass (see step 1), the **plugin-dev:skill-development** skill (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
+3. Verify the active repository workflow (when `.agents/workflow.md` or `.agents/playbooks/` exists): `node ~/.gemini/config/skills/poteto-mode/scripts/check-workflow.mjs`
+4. Commit and push to `origin/main` when approved, then re-run step 2 so `.pstack-skills-sha` records the clean SHA. Regenerate AGY Cloud thin launchers via `bash ~/Workspace/tools/pstack-claude/tools/build-agy-cloud-skills.sh` only when adding or changing uploaded `/` commands.
 
 ## Flow
 
-### 0. Check for an existing skill
-
-Look recursively for `.claude/skills/**/*-mode/SKILL.md` and `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.claude/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `AskUserQuestion` (unless they already said "update my skill" or similar):
-
-- Update the existing skill (default for repeat runs)
-- Start fresh (rare, ask why before doing it)
-
-Update mode changes the rest of the flow:
-- Step 1 mines only history since the skill was last edited (`git log -1 --format=%cI <path>`).
-- Step 2 asks what's changed or missing, not what to capture from zero.
-- Step 4 edits the existing file in place. Preserve sections the user hasn't contradicted. Revise ones with new evidence. Add new sections only for genuinely new rules.
-
-### 1. Mine their history
-
-Locate the active workspace's transcripts before fanning out. Claude Code stores them at `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/<encoded-cwd>/*.jsonl`. Run `node <plugin>/skills/reflect/scripts/claude-project-dir.mjs` to print this session's directory rather than building `<encoded-cwd>` by hand. Use only that path. Don't glob across `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/`. That crosses workspace boundaries and reads private chats from unrelated projects.
-
-Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
-
-- Response preferences (length, tone, format, "dumb it down" corrections)
-- Delegation habits (subagents, models, specialized workflows, parallelism)
-- Verification posture (what "done" means, unit tests vs live repro, reviewers)
-- Code and prose discipline (style, principles cited, lint/format tools)
-- Process conventions (worktrees, commits, PRs, review/merge tooling)
-- Meta preferences (fixing skills mid-task, proposing new ones)
-
-Cross-check across slices before elevating a signal. Patterns seen in 2+ slices are high-confidence. Lone signals are weak and usually get dropped.
-
-### 2. Ask the user directly
-
-Mining misses intent that hasn't come up yet. Use the `AskUserQuestion` tool (structured multi-choice) rather than asking the user to type from scratch.
-
-Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
-
-Don't dump 20 questions.
-
-### 3. Cluster findings
-
-Group the combined signals into sections. Common ones (use only what applies):
-
-- **Response style**: length, tone, format.
-- **Autonomy**: how much to do without asking, MCP tool use.
-- **Understand first**: which skills to reach for when scoping or investigating a change.
-- **Subagents**: default, parallelism, model-to-task, specialized workflows.
-- **Prose / code discipline**: principles, lint tools, style guides.
-- **Review and verify**: repro posture, verification skills, live-testing tools.
-- **Process**: git worktrees, commits, PRs, review/merge tooling.
-- **Skills**: skill-authoring habits, fix-the-skill-first, proposing new skills.
-
-The **poteto-mode** skill shows the shape. Read it for granularity. Don't copy its content. The user's rules are not the same as poteto-mode's.
-
-### 4. Draft the skill
-
-Use the **plugin-dev:skill-development** skill to author the skill. Placement:
-
-- Path: preserve an existing mode skill's category. For a new mode, use `.claude/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.claude/skills/<handle>-mode/SKILL.md` in the project (or `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/<handle>-mode/` if the user prefers a personal skill).
-- Handle: the user's first name or chosen identifier.
-- Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
-- Frontmatter formatting: follow `plugin-dev:skill-development`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
-
-### 5. Iterate on prose
-
-Apply the **unslop** skill and `plugin-dev:skill-development`'s writing guidelines to every line.
-
-Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
-
-### 6. Land it
-
-Work in a worktree off main. Commit and open a PR. Don't push to main directly.
-
-## Guardrails
-
-- **Don't overfit to one conversation.** A preference stated once and contradicted another time is noise. Require multiple instances before codifying it.
-- **Don't be clever.** Restating other skills' contents, inventing metaphors, or writing "poetic" prose for an agent reader is cost without benefit. Keep it operational.
-- **Reference, don't inline.** Other skills the user relies on should appear as path references, not pasted excerpts. Same for any principle docs they maintain elsewhere.
-- **Keep sections minimal.** Only add a section if the user has a specific, non-default rule there. "Communicate clearly" is not a section. "Short paragraphs. Tables when comparing options. Bullets only when items are genuinely parallel." is.
-- **Name conventions generic.** Use "the user" or "the human" in imperatives, not the author's first name.
-- **Don't force symmetry.** If a user has no process rules worth writing down, skip the Process section entirely.
-
-## Evaluation
-
-A `-mode` skill is subjective output. A `plugin-dev:skill-development`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
-
-Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
-
-## When not to use
-
-- User wants a task-specific skill (not working conventions): `plugin-dev:skill-development` alone, no mining required.
-- User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
-
+1. **Check existing conventions**: Read `../poteto-mode/references/operator-defaults.md` and the current repository's `AGENTS.md` / `.agents/workflow.md` first so you update in place rather than duplicating.
+2. **Mine recent history**: Inspect recent Antigravity transcripts under `<appDataDir>/brain/` (bounded to the current workspace/conversations, falling back to `git log`, PRs, and active context on remote devboxes) for recurring corrections:
+   - Response style (length, language, structure, tone)
+   - Delegation and verification habits
+   - Review, git, and release preferences
+   - Anti-patterns the user repeatedly rejects
+3. **Clarify & classify**: Present the candidate preferences grouped by **Cross-project kernel** vs **This repository only**, ask `ask_question` for any ambiguous trade-offs, and prune anything already covered or easily enforced by lint/CI.
+4. **Draft, unslop, and verify**: Write concise declarative prose (`../unslop/SKILL.md`), apply only after user approval, and complete the sync/validation loop above.

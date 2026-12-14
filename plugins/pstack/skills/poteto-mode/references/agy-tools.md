@@ -1,103 +1,30 @@
-# Antigravity tool mapping for pstack
+# Antigravity runtime notes for pstack
 
-The Antigravity CLI (`agy`) loads the native pstack plugin manifest, the skills, and the `SessionStart` hook. Resolve each Claude Code tool, model, and path a pstack skill names here.
+This kit runs natively on Antigravity (`agy` local and AGY Cloud remote devboxes). Keep these runtime rules and per-skill nuances in mind.
 
-## Tool actions
+## Core Antigravity execution rules
 
-| pstack / Claude action | Antigravity equivalent |
-|------------------------|------------------------|
-| Read a file | `read_file` |
-| Create a file | `write_file` |
-| Edit a file | `edit_file` |
-| Run a shell command | `run_command` (and `manage_task` to inspect, send input to, or kill background tasks). When watching CI or long-running jobs in the background on AGY remote devboxes, avoid interactive `--watch` commands that print `Press Ctrl+C to quit.` with silent intervals of 5 seconds or more (such as `gh pr checks <pr> --watch --interval 5`), because they repeatedly trigger AGY's 5-second idle-prompt detection. Use `gh run watch <run_id> --compact --exit-status` or quiet non-interactive polling instead. |
-| Search file contents / find files | Run `rg` to search file contents and `rg --files` or `fd` to find files via `run_command` |
-| Fetch a URL / search the web | `search_web` or `curl` via `run_command` |
-| Invoke a skill (the `Skill` tool, `/command`) | Use `read_file` on the path in the `<skills>` catalog. Read `poteto-mode/SKILL.md` in full: the native loader includes only the first 24,000 bytes of a skill body. |
-| Dispatch a subagent (the `Agent`/`Task` tool) | `invoke_subagent` with `TypeName`, `Role`, `Prompt`, `Model`, and `Workspace` |
-| Dispatch N parallel subagents in one turn | N `invoke_subagent` calls in one response |
-| Wait for a subagent result | End the turn (call no more tools). Antigravity resumes the session automatically when a subagent sends a message or finishes. |
-| Continue or steer a subagent (`SendMessage`) | `send_message` with `Recipient` set to the subagent's `conversationId` and `Message` |
-| List or stop subagents | `manage_subagents` with `Action: "list"`, `"kill"`, or `"kill_all"` and `ConversationIds` |
-| Track tasks (the todolist; `TaskCreate` / `TaskUpdate`, or `TodoWrite` on Claude Code) | `update_steps` with the whole `steps` list, each with a `title` and a `status` (`pending`, `in_progress`, `done`, `skipped`, `failed`); a skipped step keeps its place with status `skipped`. It takes at most 12 steps with titles of 2 to 6 words, so give it that short plan, and keep the uncommitted `todo.md` checklist poteto-mode describes as well (`.audit/<task-slug>.todo.md` when sessions share a checkout), with the playbook steps verbatim and each `skip: <reason>` line. |
-| Ask the human a fixed-choice question (`AskUserQuestion`) | `ask_question` with `questions` (`question`, `options`, `is_multi_select`) |
-| Schedule a self-paced re-invocation (`ScheduleWakeup`, the `loop` skill) | `schedule` with `DurationSeconds` (one-shot timer) or `CronExpression` (recurring schedule) and `Prompt` |
-| Call an MCP tool (`mcp__<server>__<tool>`) | Call the MCP tool directly as declared in the session's tool list |
-| Search Claude Code transcripts under `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/` | Check `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` first (`<appDataDir>` is `~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, or `~/.gemini/antigravity-ide`). On remote devboxes (such as `jetski_remote_agents_3p_devbox`) where `.system_generated/logs/transcript.jsonl` does not exist for the main session or subagents, do not glob or search globally across unrelated directories: state the transcript coverage gap explicitly and fall back to `<appDataDir>/brain/<conversation-id>/.system_generated/tasks/task-*.log`, the active context / compaction summary, and `git log` / `gh` PR and issue records. Do not read Claude Code's projects directory. |
+- **Built-in subagents only (quota protection)**: Antigravity bills custom/plugin subagent types at 4x quota. Always use built-in `TypeName: "self"` (needs file writes, shell commands, network, or MCP) or `TypeName: "research"` (network-free read-only sandbox for code review and exploration). Never pass custom agent names such as `poteto-agent`, `comment-sicko`, `thermo-nuclear-review-subagent`, or `pstack:*`.
+- **Model tiers (`invoke_subagent`)**: Valid values are `inherit` (default — omit `Model`), `flash_lite`, `flash`, and `pro`. Default to omitting `Model` so subagents inherit the active session model unless the user or role explicitly calls for a lighter/heavier tier.
+- **No slow interactive `--watch` on remote devboxes**: Avoid commands like `gh pr checks <pr> --watch --interval 5` that print `Press Ctrl+C to quit.` with >=5s silent gaps; they repeatedly trigger AGY's idle-prompt detection. Use `gh run watch <run_id> --compact --exit-status`, a project helper script, or quiet non-interactive polling.
+- **Transcript & Cloud fallback**: Check `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` first (`<appDataDir>` is `~/.gemini/antigravity`, `~/.gemini/antigravity-cli`, or `~/.gemini/antigravity-ide`). On remote devboxes (such as `jetski_remote_agents_3p_devbox`) where `logs/transcript.jsonl` is absent, do not search unrelated directories: state the transcript coverage gap upfront and fall back to `<appDataDir>/brain/<conversation-id>/.system_generated/tasks/task-*.log`, active context/compaction summaries, and `git log` / `gh` records.
+- **Worktree isolation for concurrent writers**: Use `Workspace: "share"` on `invoke_subagent` (or an explicit `git worktree add` path named in `Prompt`) whenever parallel subagents write files. For large fan-out or staged pipelines, prefer `run_workflow`.
+- **Skill authoring & 24 KB limit**: Keep each `SKILL.md` concise and under 24 KB (`agy-customizations` progressive disclosure). Project skills live under `.agents/skills/<name>/SKILL.md`.
+- **Task tracking**: Use `update_steps` (<=12 short imperative titles) for live user visibility and keep an uncommitted `todo.md` (`.audit/<task-slug>.todo.md` when sessions share a checkout) whenever a playbook needs verbatim step checklists with `skip: <reason>` lines.
 
-## Subagent policy
+## Per-skill Antigravity nuances
 
-poteto-mode's Subagents section sets Claude-specific defaults (`subagent_type: "pstack:poteto-agent"`, `run_in_background: true`). On Antigravity:
-
-- Antigravity bills custom and plugin agents at 4x the standard Gemini quota rate, as reported in [antigravity-cli#1890](https://github.com/google-antigravity/antigravity-cli/issues/1890), while the default agent and the built-in `self` and `research` subagents run at the standard rate. The Antigravity install omits the plugin's agent definitions. Even if an older install still lists them in `<subagents>`, never pass `poteto-agent`, `comment-sicko`, `thermo-nuclear-review-subagent`, `thermo-nuclear-code-quality-review-subagent`, or their `pstack:` forms as `TypeName` or `--agent`.
-- `pstack:poteto-agent` and `general-purpose` map to `TypeName: "self"` when the subagent writes files, runs commands, or uses MCP tools, and to `TypeName: "research"` for read-only work that needs no shell, network, or MCP access. Give each `poteto-mode` delegate the installed path to `poteto-mode/SKILL.md` from `<skills>` with `~` expanded, and tell it in `Prompt` to read the entire file with `read_file` first, including the Models and Reasoning effort sections at the end.
-- `pstack:comment-sicko`, which the **no-comments** skill spawns on Claude Code, maps to `TypeName: "self"` because it edits files to delete comments and may run commands or web searches to verify external rules. Resolve `poteto-mode/references/agents/comment-sicko.md` from `poteto-mode`'s path in `<skills>` with `~` expanded, and tell the subagent in `Prompt` to read that file in full with `read_file` first.
-- `pstack:thermo-nuclear-review-subagent` and `pstack:thermo-nuclear-code-quality-review-subagent`, which the **thermos** skill spawns on Claude Code, map to two `TypeName: "research"` calls. Because `research` runs in a network-free read-only sandbox, explicitly tell each `research` reviewer in `Prompt` not to run build, test, or network commands (such as `go test`, compiler/build commands, or package fetches); all builds and test verification stay in the parent session or a dedicated verification runner. When a reviewer needs `gh` or shell access to read pull request discussion, use `TypeName: "self"` and tell it in `Prompt` not to write files. Give each subagent the installed path to `thermo-nuclear-review/SKILL.md` or `thermo-nuclear-code-quality-review/SKILL.md` from `<skills>` with `~` expanded, and tell it in `Prompt` to read that skill in full with `read_file` first and review only the diff and file excerpts in `Prompt`.
-- `invoke_subagent` always runs asynchronously in the background, so `run_in_background: true` needs no extra flag.
-- `readonly: true` (reviewers, explorers, critics) maps to `TypeName: "research"` when no shell, network, MCP, or write tools are needed. When a read-only subagent needs `run_command`, network access, or MCP tools, use `TypeName: "self"` and tell it in `Prompt` not to write files.
-- `isolation: "worktree"` maps to `Workspace: "share"` (creates a shared git worktree-style workspace) or `Workspace: "branch"` on `invoke_subagent`, or a manual `git worktree add` path named in `Prompt`.
-- Keep the rest of the policy unchanged. Pass file pointers not inlined context, and review every subagent's diff yourself.
-
-## Model names
-
-Skills name Claude Code model aliases in their Models sections. Those aliases do not resolve on Antigravity (`agy`). Antigravity's `invoke_subagent` `Model` parameter accepts only the tier values `inherit` (the default, which uses the parent session's active model), `flash_lite`, `flash`, and `pro`. It does not accept specific models such as Gemini 4 Argon, Carbon, or Neon, nor other model families. Passing `pro`, `flash`, or `flash_lite` routes subagents to fixed tier models instead of the parent session's active model.
-
-- The model sheet is `~/.gemini/config/pstack-models.md`. It sits behind Antigravity's system protection boundary, so outside `/setup-pstack`, do not read or write it directly from agent tools. The plugin's `SessionStart` hook reads it and appends any valid role lines to the session context as the user's saved pstack model choices, without a reasoning effort, which `invoke_subagent` does not take. Take role overrides from those lines (or from `AGENTS.md` / `GEMINI.md` when pasted there). After them the hook names each role whose saved line it ignored. Omit `Model` for those roles.
-- When no saved role override is present for a role-model skill (`arena`, `interrogate`, `no-comments`, `poteto-mode`, `swarm`, `thermos`), omit `Model` (equivalent to `inherit`) so subagents run on the parent session's active model. Do not run `setup-pstack` just because no sheet is injected, and do not pass `pro`, `flash`, or `flash_lite` unless a saved role line or the user explicitly asks for that tier.
-- Pass a saved role's tier as `Model` on `invoke_subagent`. For `inherit`, `inherit-parent`, or `auto`, omit `Model`.
-- Roles that default to the worker model (`feature, refactoring`) or strongest model (`strongest judgment`): omit `Model` (`inherit`) unless the user configured an explicit tier override.
-- Diverse-model panels (`arena`, `interrogate`): the adversarial signal comes from model diversity, which `invoke_subagent` cannot provide because it cannot select distinct model families or specific Gemini 4 models. Do not fan out across `pro`, `flash`, and `flash_lite` to simulate diversity unless the user configured those tiers in the sheet: keep the panel on the parent model (omit `Model`) and report that model diversity was not established.
-
-`/setup-pstack` prints or updates the sheet when the user asks to configure explicit tier overrides or turn off the `SessionStart` hook. Antigravity accepts `flash_lite`; the Copilot sheet checker rejects underscores in model IDs and does not apply to Antigravity.
-
-## Session routing hook
-
-Antigravity runs the plugin's `SessionStart` hook when a new session starts. The hook outputs an `injectSteps` `systemMessage` JSON payload containing the Antigravity routing mandate, any valid saved role lines from `~/.gemini/config/pstack-models.md` (rebuilt from checked values so the agent never needs to read that protected file), and the names of any roles whose line it ignored. When that sheet contains `session hook: off`, the payload leaves out the mandate and keeps the role lines and ignored-role names, since the agent cannot read the sheet itself. With none of those left, the hook prints `{}`.
-
-## Driver and bundled skills pstack references
-
-The [driver policy](../SKILL.md#non-negotiables) selects the app driver. For skills and drivers named by these workflows, use these Antigravity equivalents:
-
-| Skill or driver named in pstack | On Antigravity |
-|---------------------------------|----------------|
-| `run` (drive a CLI/TUI to see a change work) | Run the app yourself via `run_command` and observe the real output. |
-| Project UI driver | Use the project's verification skill under `.agents/skills/` or `.claude/skills/`, or drive the UI with browser/CLI tools. |
-| `plugin-dev:skill-development` (Claude's SKILL.md authoring guidance) | Read Antigravity's built-in `agy-customizations` skill (`docs/skills.md`). Keep `name` plus `description` frontmatter and progressive disclosure under 24 KB per `SKILL.md`. |
-| `loop` (recurring/self-paced re-invocation, used by `babysit`) | Use the `schedule` tool with `DurationSeconds` or `CronExpression`. Nothing here shows that a scheduled `Prompt` returns to this session after the turn ends, so count the session as unable to wake itself. |
-
-Project skills, the ones `create-verification-skill` writes under `.claude/skills/`, load from `.agents/skills/` (or `.claude/skills/` when registered) in the workspace.
-
-## Per-skill notes
-
-Most skills need only the tables above. These need one more mapping:
-
-| Skill | On Antigravity |
-|-------|----------------|
-| `interrogate` | Each adversary is an `invoke_subagent` call; omit `Model` (`inherit`) unless the `SessionStart` hook injected a saved `interrogate reviewers` tier override, and report that model diversity was not established when adversaries share the parent model. |
-| `setup-pstack` | The [Other runtimes](../../setup-pstack/references/runtimes.md) table and its Antigravity section give the sheet path, protection-boundary fallback, and `invoke_subagent` tier values listed in [Model names](#model-names). |
-| `architect` | A large or contested design goes through the **arena** skill: one `invoke_subagent` call per runner, using the `SessionStart` hook's saved `arena runners` line when present and omitting `Model` otherwise. |
-| `how` | The one read-only subagent maps to `invoke_subagent`. |
-| `arena` | The parallel candidates map to `invoke_subagent` calls; omit `Model` (`inherit`) unless the `SessionStart` hook injected a saved `arena runners` tier override. Skip the Phase C cross-family judge when all candidates and the parent share one model family, and report that Phase C was skipped. |
-| `no-comments` | Dispatch via `invoke_subagent` with `TypeName: "self"` and tell it in `Prompt` to read `poteto-mode/references/agents/comment-sicko.md` in full with `read_file` first, as Subagent policy describes. |
-| `thermos` | Dispatch two `invoke_subagent` calls with `TypeName: "research"`, telling each in `Prompt` to read `thermo-nuclear-review/SKILL.md` or `thermo-nuclear-code-quality-review/SKILL.md` in full with `read_file` first, review only the diff and file excerpts in `Prompt`, and never run `go test`, build/compile, or network commands inside the network-free read-only `research` sandbox (keep all build and test execution in the parent session or a dedicated verification runner). When a reviewer needs `gh` or shell access, use `TypeName: "self"` and tell it in `Prompt` not to write files. |
-| `swarm` | Each worker is an `invoke_subagent` call; use `Workspace: "share"` or `git worktree add` for writing workers. |
-| `teach` | Running `how` and `why` in parallel maps to two `invoke_subagent` calls in one response; image generation uses `image-generator` via `invoke_subagent`. |
-| `why` | List MCP servers from the tools Antigravity exposes to the session, not from Claude Code's MCP files. |
-| `figure-it-out` | Each principle skill it names resolves like any other skill (Tool actions above). |
-| `typescript-best-practices` | Each principle skill it names resolves like any other skill (Tool actions above). |
-| `recall` | Check `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` (under `~/.gemini/antigravity-cli`, `~/.gemini/antigravity`, or `~/.gemini/antigravity-ide`) instead of `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/`. When `logs/transcript.jsonl` is absent on a remote devbox (such as `jetski_remote_agents_3p_devbox`), do not search across unrelated directories: declare the transcript coverage gap explicitly and fall back to `.system_generated/tasks/task-*.log`, the active context / compaction summary, and the shared record (`git log`, `gh` PRs, and issues). |
-| `reflect` | Check `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript.jsonl` first and pass it to the skill's transcript reading when present. On remote devboxes (such as `jetski_remote_agents_3p_devbox`) where `.system_generated/logs/transcript.jsonl` is absent for the main session and subagents, do not run global cross-directory searches: declare the transcript coverage gap explicitly in the reflection report and fall back to `<appDataDir>/brain/<conversation-id>/.system_generated/tasks/task-*.log`, the current context / compaction summary, and `git log` / `gh` PR and issue records. |
-| `show-me-your-work` | Check the log against this session's transcript or context, not a Claude Code transcript. |
-| `automate-me` | Follow the `agy-customizations` skill alongside `unslop`, and write the mode skill under `.agents/skills/` or `~/.gemini/config/skills/`. |
-| `create-verification-skill` | Write the generated skill where Antigravity discovers project skills, `.agents/skills/verify/`, instead of `.claude/skills/verify/`. |
-| `maintain-verification-skill` | The parallel per-feature source readers map to `invoke_subagent` fan-out; the project-local skill lives under `.agents/skills/`. |
-| `create-formal-verification-skill` | Write the generated skill to `.agents/skills/<area>/`, named for the area it verifies. |
-| `maintain-formal-verification-skill` | Project skills, the formal verification skill among them, live under `.agents/skills/`. |
-| `babysit` | `loop` and `AskUserQuestion` resolve through the tables above (`schedule` and `ask_question`). |
-
-## Vendored scripts
-
-Use `run_command` to run the scripts under `skills/poteto-mode/scripts/`. The `watch-pr/watch-pr` watcher needs Bun and the GitHub CLI (`gh`). Run `worktree-audit.mjs` with Node.js. It uses `gh` to look up each branch's PR and imports the transcript walker from the sibling `reflect` skill. It does not read Antigravity transcripts.
-
-## Instructions file
-
-Where a pstack skill says "your instructions file", on Antigravity that is `AGENTS.md` or `GEMINI.md` in the workspace, or `~/.gemini/config/AGENTS.md` globally. On Claude Code it is `CLAUDE.md`.
+| Skill | Antigravity execution note |
+|-------|----------------------------|
+| `thermos` | Spawn two parallel `invoke_subagent` calls with `TypeName: "research"`, pointing each at `../thermo-nuclear-review/SKILL.md` and `../thermo-nuclear-code-quality-review/SKILL.md`. Explicitly tell `research` reviewers **never** to run build, test, or network commands (such as `go test`, compiler builds, or package fetches) inside the network-free read-only sandbox; keep all builds and tests in the parent session or dedicated verification runner. When a reviewer needs `gh` or shell access, use `TypeName: "self"` and forbid file writes. |
+| `no-comments` | Dispatch via `invoke_subagent` with `TypeName: "self"` and tell it to read `../poteto-mode/references/agents/comment-sicko.md` in full first. |
+| `arena` / `interrogate` | Spawn parallel `invoke_subagent` calls omitting `Model` (`inherit`) unless the user requests specific tiers. Because `invoke_subagent` cannot pick distinct model families, do not fake diversity by mixing `pro`/`flash`/`flash_lite`; note explicitly that cross-family model diversity was not established (and skip `arena` Phase C cross-family judge). |
+| `architect` | For large or contested designs, run `arena` via parallel `invoke_subagent` calls. |
+| `swarm` | Each worker is an `invoke_subagent` call; use `Workspace: "share"` or `git worktree add` for file-writing workers. Consider `run_workflow` for deterministic fan-out + aggregation. |
+| `how` / `why` / `teach` | `how` uses a `research` subagent; `why` inspects git history and active MCP tools exposed to the session; `teach` runs `how` + `why` in parallel and uses `image-generator` when visuals help. |
+| `recall` / `reflect` | Use Antigravity transcript paths and the Cloud remote devbox fallback above. Never read `~/.claude/projects/`. |
+| `create-verification-skill` / `maintain-verification-skill` | Generate and maintain project verification skills under `.agents/skills/verify/SKILL.md`. |
+| `create-formal-verification-skill` / `maintain-formal-verification-skill` | Write project formal verification skills under `.agents/skills/<area>/SKILL.md`. |
+| `babysit` | Use `schedule` (with `DurationSeconds` or `CronExpression`) for self-paced wakeups and `ask_question` when human input is needed. |
+| `automate-me` | Follow `agy-customizations` alongside `unslop`; route cross-project defaults to `poteto-mode/references/operator-defaults.md` and single-repo rules to that repository's `AGENTS.md` or `.agents/workflow.md`. |
+| `figure-it-out` / `typescript-best-practices` | Read referenced engineering principles from `../poteto-mode/references/principles.md`. |

@@ -154,6 +154,36 @@ export function validateSkillsTree(skillsDir) {
   if (problems.length) throw new Error(`invalid local markdown links:\n${problems.join("\n")}`);
 }
 
+export function validateSkillFrontmatterAndSize(skillsDir) {
+  const root = resolve(skillsDir);
+  const problems = [];
+  const entries = readdirSync(root, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of entries) {
+    if (!entry.isDirectory() || SKIPPED_DIRS.has(entry.name)) continue;
+    const skillMd = join(root, entry.name, "SKILL.md");
+    if (!existsSync(skillMd)) continue;
+    const text = readFileSync(skillMd, "utf8");
+    const bytes = Buffer.byteLength(text, "utf8");
+    if (bytes > 24000) {
+      problems.push(`${entry.name}/SKILL.md exceeds Antigravity 24,000 byte limit (${bytes} bytes)`);
+    }
+    const fm = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fm) {
+      problems.push(`${entry.name}/SKILL.md missing YAML frontmatter`);
+      continue;
+    }
+    if (!/^name:\s*\S+/m.test(fm[1])) {
+      problems.push(`${entry.name}/SKILL.md frontmatter missing name`);
+    }
+    if (!/^description:\s*\S+/m.test(fm[1])) {
+      problems.push(`${entry.name}/SKILL.md frontmatter missing description`);
+    }
+  }
+  if (problems.length) {
+    throw new Error(`skill frontmatter/size check failed:\n${problems.join("\n")}`);
+  }
+}
+
 if (isMain(import.meta.url)) {
   const skillsDir = process.argv[2];
   if (!skillsDir) {
@@ -161,6 +191,8 @@ if (isMain(import.meta.url)) {
     process.exit(2);
   }
   try {
+    validateSkillFrontmatterAndSize(resolve(skillsDir));
+    console.log(`ok: skill frontmatter and <=24KB size checks pass in ${skillsDir}`);
     validateSkillsTree(resolve(skillsDir));
     console.log(`ok: local markdown links stay inside ${skillsDir}`);
     validateProsePaths(resolve(skillsDir));

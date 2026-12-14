@@ -134,7 +134,9 @@ if [[ "\$ignore_repo_setup" != "1" ]]; then
     repo_root="\$(pwd)"
   fi
   if [[ -n "\$repo_root" && -f "\$repo_root/scripts/cloud/setup_agy_pstack.sh" ]]; then
-    QUITTR_CLOUD_PSTACK_SKILLS_DIR="\$skills_dir" \\
+    PSTACK_SKILLS_DIR="\$skills_dir" \\
+      PSTACK_FORCE="\$force_sync" \\
+      QUITTR_CLOUD_PSTACK_SKILLS_DIR="\$skills_dir" \\
       QUITTR_PSTACK_FORCE="\$force_sync" \\
       bash "\$repo_root/scripts/cloud/setup_agy_pstack.sh"
     if [[ -f "\$skills_dir/poteto-mode/SKILL.md" ]]; then
@@ -233,7 +235,7 @@ Thin cross-project cloud launcher for the full personal \`pstack\` suite (\`$rep
    - \`\$HOME/.gemini/config/skills/poteto-mode/SKILL.md\`
    - \`\$HOME/.gemini/config/skills/poteto-mode/references/agy-tools.md\`
    - \`\$HOME/.gemini/config/skills/poteto-mode/references/operator-defaults.md\`
-3. If the active workspace contains \`.agents/playbooks/\`, run \`node "\$HOME/.gemini/config/skills/poteto-mode/scripts/check-playbooks.mjs"\` from the repository root and layer any matching project playbooks (plus \`.agents/skills/verify/\` when present).
+3. Apply the active repository's extension slots: read \`AGENTS.md\` and \`.agents/workflow.md\` (when present, validated via \`node "\$HOME/.gemini/config/skills/poteto-mode/scripts/check-workflow.mjs"\`), plus \`.agents/skills/verify/\` when present. Legacy \`.agents/playbooks/\` is also supported automatically by \`check-workflow.mjs\`.
 4. Follow the full \`poteto-mode\` instructions verbatim for the user's request, routing to sibling skills under \`\$HOME/.gemini/config/skills/<name>/SKILL.md\`. Do not re-enter this launcher.
 EOF
   else
