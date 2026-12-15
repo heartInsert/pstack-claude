@@ -43,6 +43,7 @@ Treat any unapproved test weakening, baseline inflation, fake stubbing, or gate 
 ## Scope Drift & Contract Sync Guidelines
 - Flag unrelated edits or opportunistic refactors outside the stated issue or PR scope that expand blast radius without necessity.
 - When the diff changes an HTTP/RPC/WebSocket route, wire DTO, schema, or cross-surface event, verify that the repository's authoritative contract/schema docs and affected callers/tests are updated in the same change (or that wire compatibility is preserved and proven).
+- **Write/Read Symmetry for Telemetry & Diagnostics**: When the diff adds or modifies observability, alerting, or diagnostic fields/columns, verify the full loop end-to-end — producers actually populate them (not left permanently `nil`/blank), persistence stores them, and read/diagnostic APIs expose them so an operator can answer real triage questions without dead fields.
 
 ## Intended Breakage Guidelines
 If you identify a high risk finding, but the intent of the branch is to introduce that finding – e.g. break some functionality, remove a feature flag, remove a safeguard – AND the scope of the change is well constrained, you SHOULD NOT waste the author's time by reporting the issue to them. However, if you believe it is likely that they are not aware of the full implications of their change, or you are worried that they are under-weighting the negative impacts (extreme example: a developer pushes a PR titled "Delete the database"), or you are worried that the change is actually malicious, you should still report the finding.
