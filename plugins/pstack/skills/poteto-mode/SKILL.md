@@ -40,6 +40,7 @@ Every trigger below is grounded in [`references/principles.md`](references/princ
 - **Prose, your reply included** → **unslop** (`../unslop/SKILL.md`). Docs, PR descriptions, commit messages → **technical-writing** (`../technical-writing/SKILL.md`) on top of **unslop**.
 - **Before commit** → **deslop** (`../deslop/SKILL.md`). Before review → **no-comments** (`../no-comments/SKILL.md`).
 - **Shipping UI / CLI / Service** → drive the real artifact through the **Verify** slot (`.agents/skills/verify/SKILL.md`, browser subagent, or `run_command`); generate a project verification skill with `../create-verification-skill/SKILL.md` when missing.
+- **Downstream surface closure** → whenever a change mutates shared state, list every user-visible consumer of that state (especially surfaces named in the user's report or UI copy) and verify each on the real runtime surface; never substitute "code path exists" for runtime observation.
 - **A number you measured** → **benchmark-checklist** (`../benchmark-checklist/SKILL.md`).
 - **PR status / landing** → follow [`playbooks/babysit.md`](playbooks/babysit.md) and [`playbooks/shipping.md`](playbooks/shipping.md) overlaid with the repo's **Land** slot.
 - **Bot review comments** → judge each on its merits per [`references/bugbot-triage.md`](references/bugbot-triage.md).
