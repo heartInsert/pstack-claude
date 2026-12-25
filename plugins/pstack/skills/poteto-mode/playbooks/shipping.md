@@ -2,7 +2,7 @@
 
 Resolve the driver skill through [poteto-mode's Non-negotiables](../SKILL.md#non-negotiables).
 
-**You own what lands. Verify each PR independently, land only the verified run from the root, then keep your hands off the stack.** Landing needs the user's landing authority, and each landing is confirmed before the next starts.
+**You own what lands. Verify each PR independently, land only the verified run from the root, then keep your hands off the stack.** Landing authority comes from [`operator-defaults.md`](../references/operator-defaults.md#merging-and-release-gates) (granted by default on personal/owned repositories once verification, independent review, and required CI pass), overlaid by the repository's `## Land` slot or explicit session instructions; on external, human-approval-gated, or redline PRs, stop at `merge-ready` and confirm before landing. Each landing is confirmed before the next starts.
 
 When GitHub refuses GraphQL, as in a Claude Code cloud session where `ship-pr inspect` reports `unavailable`, nothing lands. The watcher still reports PR status there, over REST. Stop at merge-ready, report the limit, and read PR state with the REST commands in [Reading a PR from a Claude Code cloud session](../references/cloud-session-pr-reads.md).
 

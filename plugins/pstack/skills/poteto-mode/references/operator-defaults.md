@@ -16,9 +16,19 @@ Cross-project personal conventions for this Antigravity-native `pstack` kit. Kee
 
 ## Merging and release gates
 
-- Follow the active repository's `AGENTS.md` and `.agents/workflow.md` (`## Land`) for branch strategy, merge method (`--merge` vs `--squash`), PR evidence format, and auto-merge authority. When a repository states no preference, match its existing history/default merge setting rather than forcing one method across all repos.
-- Immediately after confirming a merge on a local machine, fast-forward local default trunk (`main`/`master`) when its worktree is clean (`git -C <main-worktree> merge --ff-only origin/<trunk>`). Never stash, reset, clean, or modify uncommitted changes in a dirty worktree.
-- Production deploys, destructive or irreversible database migrations, client signing or store submissions, real-user outreach/notifications, and credential/governance redline changes always wait for explicit human authorization. Merging a PR never implies deploy or release authorization.
+- **Default PR-to-merge loop (personal / owned repositories)**: Whenever code changes finish in a personal or operator-owned repository with a GitHub/Origin remote (and neither the user nor the repository's `AGENTS.md` / `.agents/workflow.md` (`## Land`) asks to hold at PR), automatically carry the work through the full PR lifecycle without asking for per-PR merge confirmation:
+  1. Work on a dedicated branch or worktree off trunk; run `deslop` / `no-comments` and real-surface verification (`## Verify` slot or targeted tests).
+  2. Open the PR per `playbooks/opening-a-pr.md`, honoring any repo-specific PR template, draft rule, or evidence format in `AGENTS.md` / `.agents/workflow.md` (`## Land`).
+  3. Run the independent review gate (`thermos` on the final verified `head_sha`) and resolve any blocking findings; if the review gate cannot run, keep merge closed.
+  4. Watch required CI checks and review-bot feedback per `playbooks/babysit.md`, fixing legitimate failures or conflicts until checks are green and mergeable.
+  5. Merge via `gh pr merge` (or `origin pr merge`) with `--match-head-commit <verified-head>`, using the merge method specified by the repo's `AGENTS.md` / `.agents/workflow.md` (`## Land`) (`--merge` vs `--squash`, matching existing trunk history when unspecified), then read back `MERGED` into trunk.
+  6. Immediately after confirming a merge on a local machine, fast-forward local default trunk (`main`/`master`) when its worktree is clean (`git -C <main-worktree> merge --ff-only origin/<trunk>`). Never stash, reset, clean, or modify uncommitted changes in a dirty worktree.
+- **When to stop at `merge-ready` instead of merging**:
+  - External/OSS repositories or shared team repositories without explicit auto-merge authority;
+  - Repositories whose `AGENTS.md` or `.agents/workflow.md` (`## Land`) explicitly forbids auto-merge or requires human sign-off;
+  - Branch protection requiring another human's review approval, failing/pending required CI, unresolved conflicts, or an unpassed/blocked independent review gate;
+  - Any safety redline below.
+- **Human-approval redlines**: Production deploys, destructive or irreversible database migrations, client signing or store submissions, real-user outreach/notifications, and credential/governance redline changes always wait for explicit human authorization. Merging a PR never implies deploy or release authorization.
 
 ## Session reflection and persistence (RSI)
 

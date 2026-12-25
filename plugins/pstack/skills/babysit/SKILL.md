@@ -55,7 +55,7 @@ Inside poteto-mode, the **Babysit** playbook ([`../poteto-mode/playbooks/babysit
 
 ## Cross-refs
 
-- Opening a PR does not start a babysit; inside poteto-mode the Babysit playbook owns the request and starts only when asked.
+- Inside poteto-mode, [`opening-a-pr.md`](../poteto-mode/playbooks/opening-a-pr.md) and [`operator-defaults.md`](../poteto-mode/references/operator-defaults.md) decide whether an opened PR automatically continues through the Babysit and Shipping playbooks; standalone `/babysit` only drives the requested PR to merge-ready.
 - Use `interrogate` before opening if the diff is contested; once open, babysit takes over.
 - Use `unslop` on any prose you write here (PR comments, commit messages, status reports).
 
